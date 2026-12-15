@@ -1,5 +1,5 @@
 # 🇾🇪 Yemen Food & Fuel Price Forecasting & Vulnerability Clustering
-### Production-Grade Machine Learning & Spatial Market Intelligence System
+### Experimental Forecasting and Spatial Market Analysis
 
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg?logo=python&logoColor=white)](https://www.python.org/)
 [![Scikit-Learn](https://img.shields.io/badge/scikit--learn-1.5%2B-orange.svg?logo=scikit-learn&logoColor=white)](https://scikit-learn.org/)
@@ -7,7 +7,7 @@
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1lv1Luwh1FB95G-qqsmTQsVYsocHs21Yj)
 [![Data Source: UN WFP / HDX](https://img.shields.io/badge/Data-UN%20WFP%20%2F%20HDX-red.svg)](https://data.humdata.org/dataset/wfp-food-prices-for-yemen)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Status: Production Ready](https://img.shields.io/badge/Status-Production%20Ready-success.svg)]()
+
 
 ---
 
@@ -20,7 +20,7 @@ Standard machine learning approaches in economics often fail due to:
 2. **Gradient Instability**: Extreme right-skewed prices destabilize quadratic loss functions and tree gradient split calculations.
 3. **Spatial Heterogeneity**: Treating divergent regional markets uniformly ignores localized supply shocks and conflict zone transport premiums.
 
-This repository implements a production-grade, end-to-end Machine Learning pipeline that pairs **Unsupervised Vulnerability Clustering (K-Means + PCA)** and **Anomaly Detection (Isolation Forest)** with **Temporal Regressive Price Forecasting (LightGBM & Random Forest)** trained strictly under a **zero-leakage temporal split protocol**.
+This repository explores **market clustering (K-Means + PCA)**, **historical anomaly detection (Isolation Forest)** and **price forecasting (Ridge, LightGBM and Random Forest)**. The current [rolling-origin benchmark](docs/rolling-origin-evaluation.md) uses only observations available before each forecast origin and evaluates forecasts against the last known price. The original notebook scores below are historical, not clean forecast results.
 
 ---
 
@@ -75,17 +75,17 @@ Multi-evidence K-Means analysis demonstrates optimal cluster separation at $K=3$
 
 ---
 
-## 🏆 Experiment Benchmark Matrix
+## Historical notebook results (exploratory, not a clean holdout)
 
-All models were evaluated on the held-out temporal test set (January 2023 – September 2026) against the true currency scale in **Yemeni Rial (YER)**:
+The original run used a date cutoff, but the market clusters fed to the models were fitted on prices from both sides of that cutoff. The archived results below are retained for provenance and should not be cited as deployment accuracy or compared directly with the rolling-origin monthly benchmark.
 
 | Model Family | Algorithm Type | MAE (YER) ⬇️ | RMSE (YER) ⬇️ | Log $R^2$ Score ⬆️ | Fit Duration (s) | Selection Status |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
 | **Ridge Regression** | L2-Regularized Linear Baseline | 5,832.81 YER | 22,312.10 YER | 0.9286 | 0.36 s | Baseline |
 | **LightGBM** | Histogram Gradient Boosting | 4,401.45 YER | 19,611.14 YER | **0.9592** | **1.59 s** | High Efficiency |
-| **Random Forest** | Bagging Ensemble (100 Trees, Depth=16) | **3,895.20 YER** | **18,046.59 YER** | 0.9591 | 53.91 s | 🌟 **Top Performer** |
+| **Random Forest** | Bagging Ensemble (100 Trees, Depth=16) | **3,895.20 YER** | **18,046.59 YER** | 0.9591 | 53.91 s | Lowest archived MAE |
 
-> **Key Finding**: While Random Forest achieved the lowest Absolute Error (**3,895.20 YER**), LightGBM delivered comparable predictive fidelity ($R^2 = 0.9592$) in **1.59 seconds** (a ~34x training speedup), making it ideal for streaming edge deployments.
+> In the separate [rolling-origin run](docs/rolling-origin-evaluation.md#wfp-snapshot-result-2026-12-15-utc), the last-observed price was at least as accurate as the simple growth estimator at both horizons. Fold-local evaluation of the notebook models is not yet reported.
 
 ---
 
@@ -99,7 +99,7 @@ All models were evaluated on the held-out temporal test set (January 2023 – Se
 | Historical Anomaly Detection Timeline | Model Prediction vs Actual Benchmarks |
 | :---: | :---: |
 | ![Anomalies](figures/historical_anomalies.png) | ![Model Benchmarks](figures/model_benchmarks.png) |
-| *1,800 historical price shocks isolated by IsolationForest.* | *True vs. Forecasted prices (YER) across out-of-sample data.* |
+| *1,800 historical price shocks isolated by IsolationForest.* | *Archived comparison; incorporates a future-informed market-cluster feature.* |
 
 ---
 

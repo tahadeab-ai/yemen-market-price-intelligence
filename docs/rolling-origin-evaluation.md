@@ -47,4 +47,36 @@ separates adjusted and fallback cases and scores both methods on identical
 observed series-months. This simple candidate is not a substitute for
 re-estimating the notebook's Ridge, Random Forest and LightGBM scores.
 
-No real-data result or ranking is asserted by the synthetic checks.
+The synthetic checks verify time boundaries and aggregation. The public-data run below is separate.
+
+## WFP snapshot result (2026-12-15 UTC)
+
+Source: World Food Programme, [Yemen – Food Prices on HDX](https://data.humdata.org/dataset/wfp-food-prices-for-yemen), [resource 2f0c1d18-d42d-4e43-b928-1bd1fc7f6c90](https://data.humdata.org/dataset/98574e10-6866-4f13-a2b1-3c8312801af5/resource/2f0c1d18-d42d-4e43-b928-1bd1fc7f6c90/download/wfp_food_prices_yem.csv). HDX lists [CC BY 3.0 IGO](https://creativecommons.org/licenses/by/3.0/igo/legalcode). The CSV was not copied into this repository.
+
+Format: 24 monthly targets, January 2023 through December 2024 at both
+horizons. The three-month evaluation shifts origins back by two months
+to keep the targets comparable. Scores weight each observed eligible
+series-month equally; accuracy is conditional on prior-history coverage.
+
+| Horizon | Scored / observed | Baseline MAE | Growth MAE | Baseline RMSE | Growth RMSE | Growth-adjusted |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 month | 10299 / 10309 | 804.68 | 804.84 | 4259.32 | 4259.33 | 10260 |
+| 3 months | 10299 / 10309 | 1454.88 | 1467.28 | 7067.33 | 7074.14 | 10194 |
+
+Errors are in YER. The growth estimator did not improve MAE or RMSE at
+either horizon in this snapshot; keep persistence as the reference.
+This is not evidence that no other model can improve it. No significance
+test was run. The 10 unscored targets at each horizon lack earlier prices
+for their own series; the result does not establish cold-start accuracy.
+
+Reproduce with Python 3.12.16 and evaluator revision [`76a47727`](https://github.com/tahadeab-ai/yemen-market-price-intelligence/commit/76a477276914b07ca2024ea9442a4bf3b28c5f2a). Input SHA-256:
+`72fcc7b24e3427716bf731d9dd768ba8fe62e55f10c9486b6812924c840bcd4e`.
+The source URL is live; if the digest has changed, this is a new snapshot.
+Both runs were repeated with byte-identical aggregate JSON reports.
+
+```sh
+python scripts/evaluate_price_baseline.py /path/to/wfp_food_prices_yem.csv \
+  --first-origin 2023-01 --last-origin 2024-12 --horizon 1 --compare-growth
+python scripts/evaluate_price_baseline.py /path/to/wfp_food_prices_yem.csv \
+  --first-origin 2022-11 --last-origin 2024-10 --horizon 3 --compare-growth
+```
