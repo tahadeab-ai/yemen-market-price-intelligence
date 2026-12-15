@@ -1,17 +1,21 @@
 """Monthly last-observed-price benchmark for a local WFP/HDX CSV."""
 import argparse
 import csv
+from collections import defaultdict, deque
 from datetime import date
 from hashlib import sha256
 from io import StringIO
 import json
-from math import isfinite, sqrt
+from math import exp, isfinite, log, sqrt
 from pathlib import Path
 from statistics import median
 
 # Units and price types must never share historical observations.
 KEY_FIELDS = ("admin1", "admin2", "market", "commodity", "unit", "pricetype")
 REQUIRED = {*KEY_FIELDS, "date", "currency", "price"}
+TREND_WINDOW = 24
+TREND_MIN_SAMPLES = 8
+TREND_CLIP = log(1.5)
 
 
 def month_index(value):
@@ -52,13 +56,22 @@ def read_months(reader):
             for month, series in prices.items()}, exclusions
 
 
-def backtest(months, *, first, last, horizon=1):
+def trend_group(key):
+    # Commodity, unit and price type; never pool kilograms and bags.
+    return key[3:]
+
+
+def backtest(months, *, first, last, horizon=1, compare_growth=False):
     """Origin is the first day of a month; horizon 1 predicts that month."""
     if first > last or horizon < 1:
         raise ValueError("Require first origin <= last origin and positive horizon")
     if not months or last + horizon - 1 > max(months):
         raise ValueError("Last target month exceeds the available observations")
     history = {}
+    history_month = {}
+    training_months = deque()
+    growth_absolute_total = growth_squared_total = 0.0
+    total_adjusted = 0
     ordered = iter(sorted(months))
     next_month = next(ordered, None)
     folds = []
@@ -66,7 +79,15 @@ def backtest(months, *, first, last, horizon=1):
     total_absolute = total_squared = 0.0
     for origin in range(first, last + 1):
         while next_month is not None and next_month < origin:
-            history.update(months[next_month])
+            earlier = months[next_month]
+            if compare_growth:
+                exact_lag = months.get(next_month - horizon, {})
+                training_months.append((next_month, [
+                    (trend_group(key), log(price) - log(exact_lag[key]))
+                    for key, price in earlier.items() if key in exact_lag
+                ]))
+                history_month.update(dict.fromkeys(earlier, next_month))
+            history.update(earlier)
             next_month = next(ordered, None)
         target = origin + horizon - 1
         truth = months.get(target, {})
@@ -79,13 +100,53 @@ def backtest(months, *, first, last, horizon=1):
         total_scored += scored
         total_absolute += absolute
         total_squared += squared
+        comparison = {}
+        if compare_growth:
+            while training_months and training_months[0][0] < origin - TREND_WINDOW:
+                training_months.popleft()
+            grouped = defaultdict(list)
+            for _, training in training_months:
+                for group, change in training:
+                    grouped[group].append(change)
+            growth = {group: exp(max(-TREND_CLIP, min(TREND_CLIP, median(changes))))
+                      for group, changes in grouped.items() if len(changes) >= TREND_MIN_SAMPLES}
+            adjusted = 0
+            model_errors = []
+            for key, price in truth.items():
+                if key not in history:
+                    continue
+                multiplier = growth.get(trend_group(key)) if history_month[key] == origin - 1 else None
+                adjusted += multiplier is not None
+                model_errors.append(price - history[key] * (1 if multiplier is None else multiplier))
+            model_absolute = sum(map(abs, model_errors))
+            model_squared = sum(error * error for error in model_errors)
+            growth_absolute_total += model_absolute
+            growth_squared_total += model_squared
+            total_adjusted += adjusted
+            comparison["pooled_growth"] = {
+                **metrics(observed, scored, model_absolute, model_squared),
+                "adjusted_rows": adjusted,
+                "persistence_fallback_rows": scored - adjusted,
+            }
         folds.append({
             "origin_month": month_label(origin), "target_month": month_label(target),
             "historical_series_without_target": sum(key not in truth for key in history),
             **metrics(observed, scored, absolute, squared),
+            **comparison,
         })
-    return {"horizon_months": horizon, "folds": folds,
-            "pooled": metrics(total_observed, total_scored, total_absolute, total_squared)}
+    report = {"horizon_months": horizon, "folds": folds,
+              "pooled": metrics(total_observed, total_scored, total_absolute, total_squared)}
+    if compare_growth:
+        report["growth_configuration"] = {
+            "group_fields": KEY_FIELDS[3:], "window_months": TREND_WINDOW,
+            "minimum_training_pairs": TREND_MIN_SAMPLES, "max_multiplier": exp(TREND_CLIP),
+        }
+        report["pooled_growth"] = {
+            **metrics(total_observed, total_scored, growth_absolute_total, growth_squared_total),
+            "adjusted_rows": total_adjusted,
+            "persistence_fallback_rows": total_scored - total_adjusted,
+        }
+    return report
 
 
 def metrics(observed, scored, absolute, squared):
@@ -108,12 +169,13 @@ def main():
     parser.add_argument("--first-origin", required=True, type=parse_month)
     parser.add_argument("--last-origin", required=True, type=parse_month)
     parser.add_argument("--horizon", type=int, default=1)
+    parser.add_argument("--compare-growth", action="store_true")
     args = parser.parse_args()
     try:
         raw = args.csv.read_bytes()
         months, exclusions = read_months(csv.DictReader(StringIO(raw.decode("utf-8-sig"))))
         result = backtest(months, first=args.first_origin, last=args.last_origin,
-                          horizon=args.horizon)
+                          horizon=args.horizon, compare_growth=args.compare_growth)
     except (OSError, ValueError, csv.Error) as error:
         parser.error(str(error))
     result.update(source_sha256=sha256(raw).hexdigest(), excluded_rows=exclusions,
