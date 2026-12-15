@@ -38,14 +38,14 @@ flowchart TD
     end
     
     subgraph Supervised Preprocessing & Temporal Protocol
-        E --> G["Strict Temporal Split<br/>Train: < 2023 (75.1%) | Test: >= 2023 (24.9%)"]
+        C --> G["Exploratory date cutoff<br/>Train before 2023; evaluate from 2023"]
         G --> H["Unified ColumnTransformer Pipeline<br/>Numeric Imputer + Scaler | Categorical OneHotEncoder"]
     end
     
     subgraph Model Benchmarking & Serialization
         H --> I["Model Training & Evaluation Matrix<br/>Ridge | Random Forest | LightGBM"]
         I --> J["Evaluation on Real Financial Scale (YER)<br/>Invert via expm1: MAE, RMSE, Log R²"]
-        J --> K["Production Artifacts<br/>best_pipeline.joblib + metadata.json"]
+        J --> K["Experimental outputs<br/>candidate pipeline + metadata"]
     end
 ```
 
@@ -59,13 +59,13 @@ $$z = \log(1 + y)$$
 the feature skewness drops from **6.98 to 1.07** (near-Gaussian normality). Loss functions such as Mean Squared Error (MSE) optimize residual variance symmetrically, preventing high-price commodities (e.g. bulk cooking gas or fuel drums) from dominating gradient updates. For business interpretability, final model predictions $\hat{z}$ are restored to actual Yemeni Rial (YER) using the exact inverse:
 $$\hat{y} = \exp(\hat{z}) - 1$$
 
-### 2. Leakage-Free Temporal Cutoff Protocol
+### 2. Exploratory Fixed-Date Split
 Random splits on time-series records inject severe lookahead bias. We mandate a strict split-first boundary:
 * **Training Partition**: All historical observations prior to January 1, 2023 ($N = 45,096$ records, 75.1%).
 * **Out-of-Sample Test Partition**: All observations from January 1, 2023 through September 2026 ($N = 14,917$ records, 24.9%).
-All categorical encodings and continuous scalers are learned exclusively on the training set, eliminating lookahead contamination.
+The notebook fits categorical encoders and continuous scalers on the training partition. Full-history clusters are excluded from forecasting inputs. The fixed split is exploratory; selecting a model on it does not independently validate the winner.
 
-### 3. Spatial Vulnerability Clustering as Regressor Priors
+### 3. Descriptive Market Clustering (Not a Forecast Input)
 Markets differ radically by security access and port proximity. We compute market behavioral vectors:
 $$\mathbf{x}_{\text{market}} = [\mu_{\text{price}}, \sigma_{\text{price}}, \text{CV}_{\text{price}}, \max_{\text{price}}, N_{\text{records}}]$$
 Multi-evidence K-Means analysis demonstrates optimal cluster separation at $K=3$ (Silhouette score: **0.6629**). A 2D PCA projection captures **96.14%** of variance:

@@ -81,3 +81,43 @@ class NotebookValidationTests(unittest.TestCase):
         csv = HEADER + row("#date", "#value") + row("2023-01-01", "inf") + row("bad-date", "5")
         with self.assertRaisesRegex(ValueError, "no observations"):
             self.run_cell(csv)
+
+class ForecastFeatureTests(unittest.TestCase):
+    def test_split_does_not_require_or_consume_full_history_clusters(self):
+        notebook = json.loads(NOTEBOOK.read_text(encoding="utf-8"))
+        marker = "# validation-entry-point: forecast-features"
+        sources = ["".join(cell["source"]) for cell in notebook["cells"] if cell["cell_type"] == "code"]
+        matches = [source for source in sources if marker in source.splitlines()]
+        self.assertEqual(len(matches), 1)
+        code = compile(matches[0], f"{NOTEBOOK} (forecast features)", "exec")
+        df = pd.DataFrame({
+            "date": pd.to_datetime(["2022-12-01", "2023-01-01"]),
+            "price": [10, 20],
+            "log_price": np.log1p([10, 20]),
+            "year": [2022, 2023],
+            "month": [12, 1],
+            "quarter": [4, 1],
+            "day": [1, 1],
+            "dayofweek": [3, 6],
+            "month_sin": [0, 0.5],
+            "month_cos": [1, 0.866],
+            "trend_step": [12, 13],
+            "latitude": [14, 14],
+            "longitude": [44, 44],
+            **{name: ["synthetic", "synthetic"] for name in (
+                "admin1", "admin2", "market", "category", "commodity", "unit", "pricetype"
+            )},
+        })
+
+        def execute(frame):
+            namespace = {"df": frame}
+            with redirect_stdout(io.StringIO()):
+                exec(code, namespace)
+            return namespace["X_train"], namespace["X_test"]
+
+        train, evaluation = execute(df)
+        self.assertEqual(train.index.tolist(), [0])
+        self.assertEqual(evaluation.index.tolist(), [1])
+        changed_train, changed_eval = execute(df.assign(market_cluster=[99, 101]))
+        pd.testing.assert_frame_equal(train, changed_train)
+        pd.testing.assert_frame_equal(evaluation, changed_eval)
