@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - notebooks/yemen_market_forecasting.ipynb
+      - scripts/evaluate_price_baseline.py
+      - tests/test_evaluate_price_baseline.py
+      - tests/test_price_growth_comparison.py
       - tests/test_notebook_validation.py
       - tests/requirements-notebook-validation.txt
       - .github/workflows/notebook-validation.yml
@@ -12,6 +15,9 @@ on:
     branches: [main]
     paths:
       - notebooks/yemen_market_forecasting.ipynb
+      - scripts/evaluate_price_baseline.py
+      - tests/test_evaluate_price_baseline.py
+      - tests/test_price_growth_comparison.py
       - tests/test_notebook_validation.py
       - tests/requirements-notebook-validation.txt
       - .github/workflows/notebook-validation.yml
@@ -32,5 +38,7 @@ jobs:
           python-version: '3.12'
       - name: Install validation dependencies
         run: python -m pip install -r tests/requirements-notebook-validation.txt
+      - name: Test rolling-origin baseline
+        run: python -B -m unittest discover -s tests -p 'test_*price*.py' -v
       - name: Run synthetic CSV checks
         run: python -B -m unittest discover -s tests -p test_notebook_validation.py -v
