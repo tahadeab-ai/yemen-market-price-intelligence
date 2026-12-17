@@ -1,11 +1,11 @@
 """Monthly last-observed-price benchmark for a local WFP/HDX CSV."""
 import argparse
 import csv
+import json
 from collections import defaultdict, deque
 from datetime import date
 from hashlib import sha256
 from io import StringIO
-import json
 from math import exp, isfinite, log, sqrt
 from pathlib import Path
 from statistics import median
@@ -32,7 +32,7 @@ def read_months(reader):
     if missing:
         raise ValueError("Missing CSV fields: " + ", ".join(sorted(missing)))
     prices = {}
-    exclusions = dict(hxl=0, non_yer=0, invalid=0)
+    exclusions = {"hxl": 0, "non_yer": 0, "invalid": 0}
     for row in reader:
         raw_date = (row["date"] or "").strip()
         if raw_date.startswith("#"):

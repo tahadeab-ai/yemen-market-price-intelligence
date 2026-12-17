@@ -7,6 +7,7 @@
 [![LightGBM](https://img.shields.io/badge/LightGBM-286343?style=flat-square)](https://lightgbm.readthedocs.io/)
 
 [![Data Source: UN WFP / HDX](https://img.shields.io/badge/Data-UN%20WFP%20%2F%20HDX-red?style=flat-square)](https://data.humdata.org/dataset/wfp-food-prices-for-yemen)
+[![Hugging Face Space](https://img.shields.io/badge/🤗%20Hugging%20Face-Static%20Dashboard-blue?style=flat-square)](https://huggingface.co/spaces/tahadhiab/yemen-market-price-intelligence)
 
 ### Experimental Forecasting and Spatial Market Analysis
 

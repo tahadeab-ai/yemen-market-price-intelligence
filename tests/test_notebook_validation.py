@@ -13,7 +13,6 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-
 NOTEBOOK = Path(__file__).resolve().parents[1] / "notebooks/yemen_market_forecasting.ipynb"
 MARKER = "# validation-entry-point: price-csv"
 HEADER = (
@@ -43,7 +42,7 @@ class NotebookValidationTests(unittest.TestCase):
         namespace = {"pd": pd, "np": np, "LOCAL_RAW_PATH": io.StringIO(csv)}
         output = io.StringIO()
         with redirect_stdout(output):
-            exec(self.cell, namespace)
+            exec(self.cell, namespace)  # noqa: S102
         return namespace["df"], output.getvalue()
 
     def test_mixed_input_keeps_only_valid_observations_in_date_order(self):
@@ -112,7 +111,7 @@ class ForecastFeatureTests(unittest.TestCase):
         def execute(frame):
             namespace = {"df": frame}
             with redirect_stdout(io.StringIO()):
-                exec(code, namespace)
+                exec(code, namespace)  # noqa: S102
             return namespace["X_train"], namespace["X_test"]
 
         train, evaluation = execute(df)
