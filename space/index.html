@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yemen Market Price Intelligence</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <div class="badge">UN WFP / HDX Food Prices</div>
+      <h1>Yemen Market Price Intelligence</h1>
+      <p class="subtitle">
+        Verified temporal forecasting benchmarks, PCA market clustering, and IsolationForest anomaly detection.
+      </p>
+      <div class="meta-bar" id="meta-bar">Loading verified metadata...</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section aria-labelledby="kpi-heading">
+      <h2 id="kpi-heading">Executive KPIs</h2>
+      <div class="kpi-grid" id="kpi-grid"></div>
+    </section>
+
+    <section aria-labelledby="charts-heading">
+      <div class="section-header">
+        <h2 id="charts-heading">Diagnostic &amp; Benchmark Visuals</h2>
+        <div class="tabs" role="tablist" aria-label="Chart selector">
+          <button class="tab active" data-chart="benchmarks" role="tab" aria-selected="true">Model Benchmarks</button>
+          <button class="tab" data-chart="anomalies" role="tab" aria-selected="false">Historical Anomalies</button>
+          <button class="tab" data-chart="clusters" role="tab" aria-selected="false">PCA Clusters</button>
+          <button class="tab" data-chart="transformation" role="tab" aria-selected="false">Price Transformation</button>
+        </div>
+      </div>
+      <div class="chart-card">
+        <img id="chart-image" src="assets/figures/model_benchmarks.png" alt="Model Benchmarks" />
+        <p id="chart-caption" class="chart-caption"></p>
+      </div>
+    </section>
+
+    <section aria-labelledby="benchmark-heading">
+      <h2 id="benchmark-heading">Model Benchmark Comparison</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>MAE (YER)</th>
+              <th>RMSE (YER)</th>
+              <th>Log R² Score</th>
+              <th>Fit Time (s)</th>
+            </tr>
+          </thead>
+          <tbody id="benchmark-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="methodology-heading">
+      <h2 id="methodology-heading">Methodology &amp; Split Protocol</h2>
+      <div class="methodology-grid" id="methodology-grid"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <span>Source: <a id="dataset-link" href="https://data.humdata.org/dataset/wfp-food-prices-for-yemen" target="_blank" rel="noopener noreferrer">UN WFP / HDX</a></span>
+      <span id="runtime-info"></span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
