@@ -1,0 +1,4 @@
+# Notebook and text line-ending hygiene
+*.ipynb text eol=lf
+*.py text eol=lf
+*.md text eol=lf

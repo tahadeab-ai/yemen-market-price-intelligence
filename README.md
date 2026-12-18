@@ -170,4 +170,11 @@ jupyter notebook notebooks/yemen_market_forecasting.ipynb
 ## 📄 License & Attribution
 
 * **Source Code**: Released under the [MIT License](LICENSE).
-* **Data Attribution**: Sourced from the **United Nations World Food Programme (WFP)** via the **Humanitarian Data Exchange (HDX)** under the [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) license.
+* **Primary Data Source (UN WFP / HDX)**: Yemen Food Prices dataset sourced from the **United Nations World Food Programme (WFP)** via the **Humanitarian Data Exchange (HDX)** (`https://data.humdata.org/dataset/wfp-food-prices-for-yemen`), licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
+* **Third-Party Libraries**: Built with `pandas`, `numpy`, `scikit-learn` (BSD-3-Clause), and `LightGBM` (MIT).
+
+## 🧹 Notebook Hygiene
+
+* **Output Preservation**: Key presentation outputs in `notebooks/yemen_market_forecasting.ipynb` are retained for academic submission provenance.
+* **Clean Diffs (`nbstripout`)**: Before committing new notebook edits, strip transient execution metadata or local machine state using [`nbstripout`](https://github.com/kynan/nbstripout) (`pip install nbstripout && nbstripout --install`) and ensure no local file paths or API tokens are present.
+* **Line Endings**: `.gitattributes` enforces LF line endings for `.ipynb`, `.py`, and `.md` files.
