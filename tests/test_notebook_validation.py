@@ -4,14 +4,18 @@
     python -B -m unittest discover -s tests -p test_notebook_validation.py -v
 """
 
+import ast
 import io
 import json
+import runpy
+import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+
 
 NOTEBOOK = Path(__file__).resolve().parents[1] / "notebooks/yemen_market_forecasting.ipynb"
 MARKER = "# validation-entry-point: price-csv"
@@ -28,6 +32,18 @@ def row(date, price, usd="2", lat="4", lon="5"):
     )
 
 
+def _execute_cell_source(source: str, label: str, init_globals: dict) -> dict:
+    """Validate cell syntax with ast.parse and execute it in an isolated temp module via runpy."""
+    ast.parse(source, filename=label, mode="exec")
+    with tempfile.NamedTemporaryFile("w", suffix=".py", encoding="utf-8", delete=False) as tmp:
+        tmp.write(source)
+        tmp_path = Path(tmp.name)
+    try:
+        return runpy.run_path(str(tmp_path), init_globals=init_globals)
+    finally:
+        tmp_path.unlink(missing_ok=True)
+
+
 class NotebookValidationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -36,14 +52,16 @@ class NotebookValidationTests(unittest.TestCase):
         matches = [source for source in sources if MARKER in source.splitlines()]
         if len(matches) != 1:
             raise AssertionError(f"Expected one {MARKER!r} cell, found {len(matches)}")
-        cls.cell = compile(matches[0], f"{NOTEBOOK} (price CSV validation)", "exec")
+        cls.cell_source = matches[0]
+        cls.cell_label = f"{NOTEBOOK} (price CSV validation)"
+        ast.parse(cls.cell_source, filename=cls.cell_label, mode="exec")
 
     def run_cell(self, csv):
         namespace = {"pd": pd, "np": np, "LOCAL_RAW_PATH": io.StringIO(csv)}
         output = io.StringIO()
         with redirect_stdout(output):
-            exec(self.cell, namespace)  # noqa: S102
-        return namespace["df"], output.getvalue()
+            result = _execute_cell_source(self.cell_source, self.cell_label, namespace)
+        return result["df"], output.getvalue()
 
     def test_mixed_input_keeps_only_valid_observations_in_date_order(self):
         rejected_prices = ("inf", "-inf", "0", "-1", "invalid", "")
@@ -88,7 +106,9 @@ class ForecastFeatureTests(unittest.TestCase):
         sources = ["".join(cell["source"]) for cell in notebook["cells"] if cell["cell_type"] == "code"]
         matches = [source for source in sources if marker in source.splitlines()]
         self.assertEqual(len(matches), 1)
-        code = compile(matches[0], f"{NOTEBOOK} (forecast features)", "exec")
+        cell_source = matches[0]
+        cell_label = f"{NOTEBOOK} (forecast features)"
+        ast.parse(cell_source, filename=cell_label, mode="exec")
         df = pd.DataFrame({
             "date": pd.to_datetime(["2022-12-01", "2023-01-01"]),
             "price": [10, 20],
@@ -111,8 +131,8 @@ class ForecastFeatureTests(unittest.TestCase):
         def execute(frame):
             namespace = {"df": frame}
             with redirect_stdout(io.StringIO()):
-                exec(code, namespace)  # noqa: S102
-            return namespace["X_train"], namespace["X_test"]
+                result = _execute_cell_source(cell_source, cell_label, namespace)
+            return result["X_train"], result["X_test"]
 
         train, evaluation = execute(df)
         self.assertEqual(train.index.tolist(), [0])
