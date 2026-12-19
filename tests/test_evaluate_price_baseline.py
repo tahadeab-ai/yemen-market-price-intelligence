@@ -1,6 +1,6 @@
 import csv
-from io import StringIO
 import unittest
+from io import StringIO
 
 from scripts.evaluate_price_baseline import backtest, parse_month, read_months
 
