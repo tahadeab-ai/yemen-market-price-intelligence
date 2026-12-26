@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use this software or analytical workflow, please cite it using the metadata from this file."
+title: "Yemen Market Price Intelligence: Food & Fuel Price Forecasting and Vulnerability Clustering"
+type: software
+authors:
+  - given-names: "Taha Mohammed Mohammed Saleh"
+    family-names: "Dhiab"
+    affiliation: "Thamar University"
+    email: "tahadeab60@gmail.com"
+repository-code: "https://github.com/tahadeab-ai/yemen-market-price-intelligence"
+url: "https://huggingface.co/spaces/tahadhiab/yemen-market-price-intelligence"
+license: MIT
+version: "main"
+date-released: "2026-12-26"
