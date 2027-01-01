@@ -1,5 +1,5 @@
 # Production Dependencies for Yemen Market Price Intelligence Pipeline
-numpy>=2.5.5
+numpy>=2.6.0
 pandas>=2.2.0
 scikit-learn>=1.10.0
 lightgbm>=4.5.0
