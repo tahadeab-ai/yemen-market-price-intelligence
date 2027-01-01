@@ -8,7 +8,7 @@
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1lv1Luwh1FB95G-qqsmTQsVYsocHs21Yj)
 [![Data Source: UN WFP / HDX](https://img.shields.io/badge/Data-UN%20WFP%20%2F%20HDX-red.svg)](https://data.humdata.org/dataset/wfp-food-prices-for-yemen)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Status: Production Ready](https://img.shields.io/badge/Status-Production%20Ready-success.svg)]()
+[![Status: Research / Prototype](https://img.shields.io/badge/Status-Research%20%2F%20Prototype-blue.svg)]()
 
 ---
 [![Data Source: UN WFP / HDX](https://img.shields.io/badge/Data-UN%20WFP%20%2F%20HDX-red?style=flat-square)](https://data.humdata.org/dataset/wfp-food-prices-for-yemen)
@@ -184,3 +184,7 @@ jupyter notebook notebooks/yemen_market_forecasting.ipynb
 * **Output Preservation**: Key presentation outputs in `notebooks/yemen_market_forecasting.ipynb` are retained for academic submission provenance.
 * **Clean Diffs (`nbstripout`)**: Before committing new notebook edits, strip transient execution metadata or local machine state using [`nbstripout`](https://github.com/kynan/nbstripout) (`pip install nbstripout && nbstripout --install`) and ensure no local file paths or API tokens are present.
 * **Line Endings**: `.gitattributes` enforces LF line endings for `.ipynb`, `.py`, and `.md` files.
+
+---
+
+**Author:** Taha Dhiab (`tahadeab60@gmail.com`) · [GitHub](https://github.com/tahadeab-ai) · [Hugging Face](https://huggingface.co/tahadhiab) · [LinkedIn](https://www.linkedin.com/in/taha-dhiab)
